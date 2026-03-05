@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pièces TikTok</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --red:#FE2C55;--red-dark:#d91f47;
+  --bg:#f7f7f7;--white:#fff;
+  --gray:#ebebeb;--gray2:#b0b0b0;
+  --text:#161823;--sub:#5a5a5a;
+  --green:#25C269;
+}
+body{font-family:"Outfit",sans-serif;background:var(--bg);min-height:100vh;color:var(--text);padding-bottom:110px}
+
+.topbar{background:var(--white);padding:14px 16px;display:flex;align-items:center;gap:10px;box-shadow:0 1px 8px rgba(0,0,0,.07);position:sticky;top:0;z-index:100}
+.topbar input{flex:1;border:2px solid var(--gray);border-radius:50px;padding:11px 18px;font-size:15px;font-family:"Outfit",sans-serif;outline:none;transition:border .2s;background:var(--bg);color:var(--text)}
+.topbar input:focus{border-color:var(--red)}
+.topbar input::placeholder{color:var(--gray2)}
+
+.badge{background:#e8faf0;color:var(--green);text-align:center;padding:8px;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:5px}
+
+.hero{background:var(--white);padding:20px 20px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.hero h1{font-size:31px;font-weight:900;margin-bottom:6px}
+.hero p{font-size:14px;color:var(--sub);line-height:1.45;max-width:210px}
+.hero-coin{width:82px;height:82px;flex-shrink:0}
+
+.packs{background:var(--white);border-radius:20px;margin:0 10px;padding:16px 12px 20px;box-shadow:0 2px 12px rgba(0,0,0,.08)}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}
+.card{background:var(--bg);border-radius:16px;padding:15px 10px 13px;cursor:pointer;border:2.5px solid transparent;transition:all .18s;display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:84px;user-select:none}
+.card:active{transform:scale(.95)}
+.card.selected{border-color:var(--red);background:#fff5f7;box-shadow:0 4px 16px rgba(254,44,85,.2)}
+.card.custom{justify-content:center;align-items:center}
+.card.custom span{font-size:14px;font-weight:800;text-align:center}
+.crow{display:flex;align-items:center;gap:5px}
+.cimg{width:20px;height:20px}
+.camount{font-size:19px;font-weight:800;line-height:1}
+.cprice{font-size:12px;color:var(--sub);font-weight:500}
+
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;align-items:flex-end;justify-content:center}
+.modal-overlay.show{display:flex}
+.modal{background:white;border-radius:24px 24px 0 0;padding:26px 20px 38px;width:100%;max-width:480px;animation:upModal .3s ease}
+@keyframes upModal{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal h3{font-size:19px;font-weight:800;text-align:center;margin-bottom:16px}
+.modal label{font-size:13px;font-weight:600;color:var(--sub);display:block;margin-bottom:5px}
+.modal input{width:100%;border:2px solid var(--gray);border-radius:12px;padding:12px 16px;font-size:18px;font-family:"Outfit",sans-serif;font-weight:700;outline:none;margin-bottom:8px;transition:border .2s}
+.modal input:focus{border-color:var(--red)}
+.mprice{font-size:14px;color:var(--sub);margin-bottom:18px;min-height:20px}
+.mprice b{color:var(--red)}
+.mbtns{display:flex;gap:10px}
+.mcancel{flex:1;background:var(--gray);color:var(--text);border:none;border-radius:50px;padding:13px;font-size:15px;font-family:"Outfit",sans-serif;font-weight:700;cursor:pointer}
+.mconfirm{flex:2;background:var(--red);color:white;border:none;border-radius:50px;padding:13px;font-size:15px;font-family:"Outfit",sans-serif;font-weight:700;cursor:pointer}
+
+.loader{display:none;position:fixed;inset:0;background:rgba(22,24,35,.5);z-index:300;align-items:center;justify-content:center}
+.loader.show{display:flex}
+.lbox{background:white;border-radius:20px;padding:30px 38px;display:flex;flex-direction:column;align-items:center;gap:16px;min-width:250px;box-shadow:0 8px 40px rgba(0,0,0,.2)}
+.lbox p{font-size:16px;font-weight:600}
+.lcoin{width:54px;height:54px;animation:spin 1s linear infinite;display:block}
+@keyframes spin{to{transform:rotate(360deg)}}
+.track{width:100%;height:7px;background:var(--gray);border-radius:99px;overflow:hidden}
+.bar{height:100%;width:0%;background:linear-gradient(90deg,var(--red),#ff7a7a);border-radius:99px;transition:width .15s linear}
+
+.success-overlay{display:none;position:fixed;inset:0;background:rgba(22,24,35,.55);z-index:400;align-items:center;justify-content:center}
+.success-overlay.show{display:flex;animation:fadeIn .25s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.success-box{background:white;border-radius:24px;padding:36px 32px;display:flex;flex-direction:column;align-items:center;gap:16px;max-width:300px;width:90%;animation:popUp .35s cubic-bezier(.4,2,.6,1)}
+@keyframes popUp{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+
+.cta{position:fixed;bottom:0;left:0;right:0;background:white;padding:12px 16px 26px;box-shadow:0 -2px 16px rgba(0,0,0,.08);z-index:90}
+.btn-send{width:100%;border:none;outline:none;border-radius:50px;padding:16px;font-size:17px;font-family:"Outfit",sans-serif;font-weight:800;cursor:pointer;transition:all .2s;display:block}
+.btn-send.inactive{background:#d0d0d0;color:#aaa;cursor:not-allowed}
+.btn-send.active{background:#FE2C55;color:white}
+.btn-send.active:active{transform:scale(.97);background:#d91f47}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <input type="text" id="pseudo" placeholder="Entre ton pseudo TikTok" oninput="checkReady()">
+</div>
+
+<div class="badge">🛡️ Paiement sécurisé ›</div>
+
+<div class="hero">
+  <div>
+    <h1>Pièces TikTok</h1>
+    <p>Économise environ 25 % grâce à une réduction de la commission de service.</p>
+  </div>
+  <svg class="hero-coin" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="100" cy="100" r="100" fill="#F5C842"/>
+    <circle cx="100" cy="100" r="84" fill="#F5A623"/>
+    <path d="M118 62c2 10 9 17 19 18v14c-7 0-13-2-19-6v28c0 16-13 28-29 28s-29-12-29-28 13-28 29-28c2 0 4 0 6 1v14c-2-1-4-1-6-1-8 0-14 6-14 14s6 14 14 14 14-6 14-14V62h15z" fill="#F5C842"/>
+  </svg>
+</div>
+
+<div class="packs">
+  <div class="grid" id="grid"></div>
+</div>
+
+<div class="modal-overlay" id="customModal">
+  <div class="modal">
+    <h3>Quantité personnalisée</h3>
+    <label>Nombre de pièces</label>
+    <input type="number" id="customInput" placeholder="Ex : 500" min="1" oninput="updateCustomPrice()">
+    <div class="mprice" id="customPriceDisplay"></div>
+    <div class="mbtns">
+      <button class="mcancel" onclick="closeCustomModal()">Annuler</button>
+      <button class="mconfirm" onclick="confirmCustom()">Confirmer</button>
+    </div>
+  </div>
+</div>
+
+<div class="loader" id="loader">
+  <div class="lbox">
+    <svg class="lcoin" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="100" cy="100" r="100" fill="#F5C842"/>
+      <circle cx="100" cy="100" r="84" fill="#F5A623"/>
+      <path d="M118 62c2 10 9 17 19 18v14c-7 0-13-2-19-6v28c0 16-13 28-29 28s-29-12-29-28 13-28 29-28c2 0 4 0 6 1v14c-2-1-4-1-6-1-8 0-14 6-14 14s6 14 14 14 14-6 14-14V62h15z" fill="#F5C842"/>
+    </svg>
+    <p>Envoi en cours…</p>
+    <div class="track"><div class="bar" id="bar"></div></div>
+  </div>
+</div>
+
+<div class="success-overlay" id="successOverlay">
+  <div class="success-box">
+    <svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="32" cy="32" r="32" fill="#e8faf0"/>
+      <path d="M18 33l10 10 18-20" stroke="#22C55E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <p style="font-size:20px;font-weight:800;text-align:center">Pièces envoyées !</p>
+    <p style="font-size:14px;color:#5a5a5a;text-align:center" id="successMsg"></p>
+    <button onclick="document.getElementById('successOverlay').classList.remove('show')" style="background:#FE2C55;color:white;border:none;border-radius:50px;padding:13px 32px;font-size:15px;font-family:'Outfit',sans-serif;font-weight:800;cursor:pointer;width:100%">Fermer</button>
+  </div>
+</div>
+
+<div class="cta">
+  <button class="btn-send inactive" id="sendBtn" onclick="send()">Send</button>
+</div>
+
+<script>
+const PACKS = [
+  {coins:70,   price:"0,99 €"},
+  {coins:350,  price:"4,99 €"},
+  {coins:700,  price:"9,99 €"},
+  {coins:1400, price:"19,99 €"},
+  {coins:3500, price:"49,99 €"},
+  {custom:true},
+];
+const RATE = 0.0142;
+let selected = null;
+
+const COIN_SVG = `<svg class="cimg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><circle cx="100" cy="100" r="100" fill="#F5C842"/><circle cx="100" cy="100" r="84" fill="#F5A623"/><path d="M118 62c2 10 9 17 19 18v14c-7 0-13-2-19-6v28c0 16-13 28-29 28s-29-12-29-28 13-28 29-28c2 0 4 0 6 1v14c-2-1-4-1-6-1-8 0-14 6-14 14s6 14 14 14 14-6 14-14V62h15z" fill="#F5C842"/></svg>`;
+
+function buildGrid(){
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+  PACKS.forEach((p,i)=>{
+    const card = document.createElement('div');
+    card.className = 'card' + (p.custom?' custom':'');
+    card.dataset.idx = i;
+    if(p.custom){
+      card.innerHTML = `<span>✏️<br>Personnalisé</span>`;
+      card.onclick = () => openCustomModal();
+    } else {
+      card.innerHTML = `<div class="crow">${COIN_SVG}<span class="camount">${p.coins}</span></div><div class="cprice">${p.price}</div>`;
+      card.onclick = () => selectPack(i, card, p);
+    }
+    grid.appendChild(card);
+  });
+}
+
+function selectPack(idx, card, pack){
+  document.querySelectorAll('.card:not(.custom)').forEach(c=>c.classList.remove('selected'));
+  card.classList.add('selected');
+  selected = {coins: pack.coins, price: pack.price};
+  updateBtn();
+}
+
+function updateBtn(){
+  const btn = document.getElementById('sendBtn');
+  const pseudo = document.getElementById('pseudo').value.trim();
+  if(selected && pseudo){
+    btn.className = 'btn-send active';
+  } else {
+    btn.className = 'btn-send inactive';
+  }
+  btn.textContent = 'Send';
+}
+
+function checkReady(){ updateBtn(); }
+
+function openCustomModal(){
+  document.getElementById('customInput').value = '';
+  document.getElementById('customPriceDisplay').innerHTML = '';
+  document.getElementById('customModal').classList.add('show');
+}
+function closeCustomModal(){
+  document.getElementById('customModal').classList.remove('show');
+}
+function updateCustomPrice(){
+  const val = parseInt(document.getElementById('customInput').value);
+  const el = document.getElementById('customPriceDisplay');
+  if(val > 0){
+    const price = (val * RATE).toFixed(2).replace('.',',');
+    el.innerHTML = `Estimation : <b>${price} €</b>`;
+  } else {
+    el.innerHTML = '';
+  }
+}
+function confirmCustom(){
+  const val = parseInt(document.getElementById('customInput').value);
+  if(!val || val < 1){
+    document.getElementById('customInput').style.borderColor='var(--red)';
+    return;
+  }
+  const price = (val * RATE).toFixed(2).replace('.',',') + ' €';
+  selected = {coins: val, price};
+  document.querySelectorAll('.card:not(.custom)').forEach(c=>c.classList.remove('selected'));
+  const customCard = document.querySelector('.card.custom');
+  customCard.classList.add('selected');
+  customCard.innerHTML = `<span>✏️<br>${val} pièces<br><small style="font-weight:500;color:#5a5a5a">${price}</small></span>`;
+  closeCustomModal();
+  updateBtn();
+}
+
+function send(){
+  if(!selected) return;
+  const pseudo = document.getElementById('pseudo').value.trim();
+  if(!pseudo) return;
+
+  const loader = document.getElementById('loader');
+  const bar = document.getElementById('bar');
+  loader.classList.add('show');
+  bar.style.width = '0%';
+
+  let w = 0;
+  // Lent : ~0.5–2% par 120ms → ~10–15 secondes
+  const iv = setInterval(()=>{
+    w += Math.random() * 1.5 + 0.4;
+    if(w >= 100){
+      w = 100;
+      clearInterval(iv);
+      setTimeout(()=>{
+        loader.classList.remove('show');
+        document.getElementById('successMsg').textContent = `${selected.coins} pièces envoyées à @${pseudo}`;
+        document.getElementById('successOverlay').classList.add('show');
+        selected = null;
+        document.querySelectorAll('.card').forEach(c=>{
+          c.classList.remove('selected');
+          const idx = c.dataset.idx;
+          if(idx !== undefined && PACKS[idx] && PACKS[idx].custom){
+            c.innerHTML = `<span>✏️<br>Personnalisé</span>`;
+          }
+        });
+        document.getElementById('pseudo').value = '';
+        updateBtn();
+      }, 400);
+    }
+    bar.style.width = w + '%';
+  }, 120);
+}
+
+buildGrid();
+</script>
+</body>
+</html>
