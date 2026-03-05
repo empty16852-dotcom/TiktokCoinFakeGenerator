@@ -1,0 +1,2 @@
+# TiktokCoinFakeGenerator
+Tiktok fake generator
